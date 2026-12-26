@@ -79,7 +79,8 @@ dotnet build Ideal.sln --configuration Release
 dotnet run --project Ideal.csproj --configuration Release --no-build
 ```
 
-Run the Section 1 and Section 2 tests, including their iteration traces:
+Run the Section 1 and Section 2 tests, including their traces and explanations
+of what each case demonstrates:
 
 ```sh
 dotnet test Ideal.sln --configuration Release --logger "console;verbosity=detailed"
@@ -119,9 +120,34 @@ Table 2.4: Activity trace of a rudimentary interactionally motivated agent.
 
 For Section 2, your activity is to understand the trace listed in Table 2.4. Why is the agent `PAINED` on Cycle 0? What does the agent do on Cycle 1? What will be the agent's mood after Cycle 6? If we initialize the interaction `e1r1` with a positive valence and re-run the algorithm, what behavior do we obtain?
 
-The test prints and checks the seven cycles above. On cycle 0, `e1` produces `r1`; interaction `e1r1` has valence `-1`, so the agent is `PAINED`. On cycle 1, it switches to `e2`, receives `r2`, and is `PLEASED` because `e2r2` has valence `1`. It continues to choose `e2` and remains pleased after cycle 6, provided the environment and valences stay the same.
+The test prints and checks the seven cycles above, followed by their analysis in detailed test output. On cycle 0, `e1` produces `r1`; interaction `e1r1` has valence `-1`, so the agent is `PAINED`. On cycle 1, it switches to `e2`, receives `r2`, and is `PLEASED` because `e2r2` has valence `1`. It continues to choose `e2` and remains pleased after cycle 6, provided the environment and valences stay the same.
 
 To explore the final question, construct `new Existence020(e1r1Valence: 1)`: the agent remains with `e1` because its interaction is pleasing. A valence of zero is also pleasing. The tests additionally check two painful interactions, a changed environment result, and the behavior of `Interaction020` itself. This simple policy switches after pain and repeats after pleasure; the combined anticipation and boredom exercise remains open to the learner.
+
+### Optional deeper consideration: changing the environment
+
+The baseline keeps the environment inside `Existence020`, using the result rule inherited from `Existence010`. A software boundary can also be used to explore different environments while keeping the same interaction cycle: the agent initiates an experiment, and the environment returns its result. Separating the code does not make the result a direct representation of the world's state.
+
+For a comparison, replace the `Existence020` construction in `Program.cs` with:
+
+```csharp
+IExistence existence = new Existence020(
+    environment: new Cartheur.Ideal.Environment.ReversedEnvironment());
+```
+
+Run the program again. This optional environment returns `r2` for `e1` and `r1` for `e2`. With the same valences as the baseline, its first cycles are:
+
+```text
+0: e1r2 PLEASED
+1: e1r2 PLEASED
+2: e1r2 PLEASED
+```
+
+The agent continues with `e1` because the enacted interaction `e1r2` has positive valence. Compare this with the baseline, where `e1r1` is painful and the agent switches to `e2`. What would happen if the valence of `e1r2` were negative? Try `new Existence020(e1r2Valence: -1, environment: new Cartheur.Ideal.Environment.ReversedEnvironment())` and explain the resulting trace.
+
+The detailed test output also prints the reversed-environment trace followed by its analysis.
+
+`IEnvironment` returns a result label for the chosen experiment. The existence looks up its existing result and predefined valenced interaction; it reports an error for an unknown result or interaction instead of inventing a valence. The default construction, `new Existence020()`, retains the original lesson and does not require the optional environment.
 
 ## 2.5: Selected readings about the sensorimotor paradigm
 

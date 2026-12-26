@@ -1,22 +1,27 @@
 using Cartheur.Ideal.Coupling;
 using Cartheur.Ideal.Coupling.Interaction;
+using Cartheur.Ideal.Environment;
 
 namespace Cartheur.Ideal.Existence
 {
     /// <summary>
     ///  * An Existence020 is a sort of Existence010 in which each Interaction has a predefined Valence. When a given Experience is performed and a given Result is obtained, the corresponding Interaction is considered enacted.
     ///  The Existence020 is PLEASED when the enacted Interaction has a positive or null Valence, and PAINED otherwise.
-    ///  An Existence020 is still a single entity rather than being split into an explicit Agent and Environment.
+    ///  By default the existence contains its environment; an optional environment can be supplied for comparison.
     ///  An Existence020 demonstrates a rudimentary decisional mechanism and a rudimentary learning mechanism. It learns to choose the Experience that induces an Interaction that has a positive valence.  Try to change the Valences of interactions and the method GiveResult(experience) and observe that the Existence020 still learns to enact interactions that have positive valences.
     /// </summary>
     public class Existence020 : Existence010
     {
+        private readonly IEnvironment? environment;
+
         /// <summary>
         /// Initializes the interactions and their valences for this existence.
         /// </summary>
         public Existence020(int e1r1Valence = -1, int e1r2Valence = 1,
-                            int e2r1Valence = -1, int e2r2Valence = 1)
+                            int e2r1Valence = -1, int e2r2Valence = 1,
+                            IEnvironment? environment = null)
         {
+            this.environment = environment;
             Experiment e1 = AddOrGetExperience(LABEL_E1);
             Experiment e2 = AddOrGetExperience(LABEL_E2);
             Result r1 = CreateOrGetResult(LABEL_R1);
@@ -35,9 +40,22 @@ namespace Cartheur.Ideal.Existence
             if (GetMood() == Mood.PAINED)
                 experience = GetOtherExperience(experience);
 
-            Result result = ReturnResult010(experience);
+            Result result;
+            if (environment is null)
+            {
+                result = ReturnResult010(experience);
+            }
+            else
+            {
+                string resultLabel = environment.GetResultLabel(experience);
+                if (!Results.TryGetValue(resultLabel, out Result? knownResult))
+                    throw new InvalidOperationException($"No valenced interaction is defined for experiment '{experience.GetLabel()}' and result '{resultLabel}'.");
+                result = knownResult;
+            }
 
-            Interaction020 enactedInteraction = GetInteraction(experience.GetLabel() + result.GetLabel());
+            string interactionLabel = experience.GetLabel() + result.GetLabel();
+            if (!Interactions.TryGetValue(interactionLabel, out Interaction? interaction) || interaction is not Interaction020 enactedInteraction)
+                throw new InvalidOperationException($"No valenced interaction is defined for experiment '{experience.GetLabel()}' and result '{result.GetLabel()}'.");
 
             if (enactedInteraction.GetValence() >= 0)
                 SetMood(Mood.PLEASED);
