@@ -396,10 +396,12 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
-
 # Windows Explorer metadata
 Thumbs.db
 Desktop.ini
 
 # Local working notes
 IMPROVEMENT-PLAN.md
+
+.vscode/launch.json
+.vscode/tasks.json
