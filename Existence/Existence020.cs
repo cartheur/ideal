@@ -11,6 +11,9 @@ namespace Cartheur.Ideal.Existence
     /// </summary>
     public class Existence020 : Existence010
     {
+        /// <summary>
+        /// Initializes the interactions and their valences for this existence.
+        /// </summary>
         public Existence020(int e1r1Valence = -1, int e1r2Valence = 1,
                             int e2r1Valence = -1, int e2r2Valence = 1)
         {
