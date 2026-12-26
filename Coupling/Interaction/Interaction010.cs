@@ -7,8 +7,8 @@
     public class Interaction010 : Interaction
     {
         protected string _label;
-        protected Experiment _experience;
-        protected Result _result;
+        protected Experiment? _experience;
+        protected Result? _result;
 
         public Interaction010(string label)
         {
@@ -22,7 +22,7 @@
 
         public Experiment GetExperience()
         {
-            return _experience;
+            return _experience ?? throw new InvalidOperationException("The interaction's experience has not been initialized.");
         }
 
         public void SetExperience(Experiment experience)
@@ -32,7 +32,7 @@
 
         public Result GetResult()
         {
-            return _result;
+            return _result ?? throw new InvalidOperationException("The interaction's result has not been initialized.");
         }
 
         public void SetResult(Result result)
@@ -42,7 +42,7 @@
 
         public override string ToString()
         {
-            return _experience.GetLabel() + _result.GetLabel();
+            return GetExperience().GetLabel() + GetResult().GetLabel();
         }
     }
 }

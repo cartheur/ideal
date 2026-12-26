@@ -61,13 +61,26 @@ Table 2.3: Algorithm of a rudimentary interactionally motivated system.
 16      print experiment, result, mood
 ```
 
-Table 2.3, line 01: Interactions `⟨e1,r1⟩` is stored in memory and set with a negative valence `(-1)`. 02: Interaction `⟨e2,r2⟩` is stored in memory and set with a positive valence `(1)`. 04: If the agent is pained then it picks another experiment. Lines 07 to 10 implement the same environment as in §1.3. 11: Retrieves the enacted interaction from the experiment and the result 12 to 15: if the enacted interaction has a positive valence then the agent is `PLEASED`, otherwise it is `PAINED`.
+Table 2.3, line 01: Interaction `⟨e1,r1⟩` is stored in memory and set with a negative valence `(-1)`. 02: Interaction `⟨e2,r2⟩` is stored in memory and set with a positive valence `(1)`. 05–06: If the agent is pained then it picks another experiment. Lines 07 to 10 implement the same environment as in §1.3. Line 11 retrieves the enacted interaction from the experiment and the result. Lines 12 to 15 set the mood to `PLEASED` for a non-negative valence and `PAINED` for a negative valence.
 
 Notably, if more interactions were specified, the agent would stick to the first interaction it tried that has a positive valence. If all the interactions had a negative valence, the agent would keep trying other interactions. This behavior is still very primitive. In the following Sections, we will address the problem of "scaling up" towards more intelligent behaviors in more complex environments.
 
 If you have no interest in programming, then you can skip the rest of this section and proceed to the next.
 
 If you are doing the programming activities, then begin with running Existence020, which implements the algorithm in Table 2.3, and observe that you obtain the trace shown in Table 2.4.
+
+Build and run with the .NET 10 SDK:
+
+```sh
+dotnet build Ideal.sln --configuration Release
+dotnet run --project Ideal.csproj --configuration Release --no-build
+```
+
+Run the Section 1 and Section 2 tests, including their iteration traces:
+
+```sh
+dotnet test Ideal.sln --configuration Release --logger "console;verbosity=detailed"
+```
 
 Project 2 files to modify or to add to Project 1:
 
@@ -79,7 +92,7 @@ coupling / interaction / Interaction020.cs ← Overrides Interaction010 and adds
 
 Additionally, your programming activity is to modify Existence020.cs so that the agent implements self-satisfaction, as illustrated in §1.3, in addition to interactional motivation.
 
-You can observe in the trace that, as long as the agent is not `BORED`, it chooses experiments that result in interactions that have a positive valence, and when it gets bored, it chooses another experiment even though it knows that this experiment may result in a painful interaction.
+In a possible combined implementation, the agent could choose experiments that lead to pleasing interactions until it becomes `BORED`, then try another experiment even if that experiment may result in a painful interaction. The baseline trace in Table 2.4 does not include boredom.
 
 You will find that there is not a unique solution to associate these two motivational principles. For example, you will have to choose where the boredom comes from; it may come from enacting always the same interaction or simply from always being pleased. It is likely that different developers will implement different agents that generate different behaviors, and this is perfectly fine. Regardless of your approach, follow the _ideal guideline_: Implement the simplest you can.
 
@@ -102,6 +115,10 @@ Table 2.4: Activity trace of a rudimentary interactionally motivated agent.
 ```
 
 For Section 2, your activity is to understand the trace listed in Table 2.4. Why is the agent `PAINED` on Cycle 0? What does the agent do on Cycle 1? What will be the agent's mood after Cycle 6? If we initialize the interaction `e1r1` with a positive valence and re-run the algorithm, what behavior do we obtain?
+
+The test prints and checks the seven cycles above. On cycle 0, `e1` produces `r1`; interaction `e1r1` has valence `-1`, so the agent is `PAINED`. On cycle 1, it switches to `e2`, receives `r2`, and is `PLEASED` because `e2r2` has valence `1`. It continues to choose `e2` and remains pleased after cycle 6, provided the environment and valences stay the same.
+
+To explore the final question, construct `new Existence020(e1r1Valence: 1)`: the agent remains with `e1` because its interaction is pleasing. A valence of zero is also pleasing. The tests additionally check two painful interactions, a changed environment result, and the behavior of `Interaction020` itself. This simple policy switches after pain and repeats after pleasure; the combined anticipation and boredom exercise remains open to the learner.
 
 ## 2.5: Selected readings about the sensorimotor paradigm
 

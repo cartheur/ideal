@@ -11,21 +11,22 @@ namespace Cartheur.Ideal.Existence
     /// </summary>
     public class Existence020 : Existence010
     {
-        protected new void InitExistence()
+        public Existence020(int e1r1Valence = -1, int e1r2Valence = 1,
+                            int e2r1Valence = -1, int e2r2Valence = 1)
         {
             Experiment e1 = AddOrGetExperience(LABEL_E1);
             Experiment e2 = AddOrGetExperience(LABEL_E2);
             Result r1 = CreateOrGetResult(LABEL_R1);
             Result r2 = CreateOrGetResult(LABEL_R2);
             // Change the valence of interactions to change the agent's motivation.
-            AddOrGetPrimitiveInteraction(e1, r1, -1);
-            AddOrGetPrimitiveInteraction(e1, r2, 1);
-            AddOrGetPrimitiveInteraction(e2, r1, -1);
-            AddOrGetPrimitiveInteraction(e2, r2, 1);
+            AddOrGetPrimitiveInteraction(e1, r1, e1r1Valence);
+            AddOrGetPrimitiveInteraction(e1, r2, e1r2Valence);
+            AddOrGetPrimitiveInteraction(e2, r1, e2r1Valence);
+            AddOrGetPrimitiveInteraction(e2, r2, e2r2Valence);
             SetPreviousExperience(e1);
         }
 
-        public new string Step()
+        public override string Step()
         {
             Experiment experience = GetPreviousExperience();
             if (GetMood() == Mood.PAINED)
@@ -33,7 +34,7 @@ namespace Cartheur.Ideal.Existence
 
             Result result = ReturnResult010(experience);
 
-            Interaction020 enactedInteraction = (Interaction020)AddOrGetPrimitiveInteraction(experience, result);
+            Interaction020 enactedInteraction = GetInteraction(experience.GetLabel() + result.GetLabel());
 
             if (enactedInteraction.GetValence() >= 0)
                 SetMood(Mood.PLEASED);
