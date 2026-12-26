@@ -20,7 +20,12 @@ In §5.3, the issue was raised of designing agents that can deal with more compl
 
 So far, we have been working with a policy coupling that is discrete and small: for example, a set of ten primitive interactions in Video 5.5. A legitimate question is: what would happen if the policy coupling contained a greater number of primitive interactions, or even if the policy coupling was modeled as a continuous space rather than a discrete set? More broadly, how does the algorithm scale up when the policy coupling gets more complex?
 
-The answer is simple: the algorithm that we have been using thus far can't scale up when the complexity of the policy coupling increases arbitrarily. The scaling limitation is because the time to discover and exploit regularities of interaction increases exponentially as the number of primitive interactions increases, and as length of the regularities that are afforded by the policy coupling grows.
+The algorithms studied so far have not been shown to scale to arbitrarily
+complex policy couplings. The number of possible sequences of length $k$ over
+$n$ primitive interactions is $n^k$, illustrating a combinatorial growth in
+the space of candidates. This count alone does not establish a particular
+running-time or sample-complexity bound for the implemented learner; those
+properties require separate analysis and measurement.
 
 To scale up towards "something more complex", we must examine what scaling problems we are facing and what "more complex results" we want to obtain.
 
@@ -40,9 +45,31 @@ Let us also take from these philosphical discussions that entities of the world 
 
 `Spatio-temporal regularities of interaction lead to ontological knowledge of the world.`
 
+This sentence states the developmental hypothesis explored in this section,
+not an outcome established by the Section 5 implementation. In this account,
+ontological knowledge refers to interaction-grounded distinctions constructed
+by the agent, not direct access to the intrinsic nature of objects.
+
 To design agents that can construct ontological knowledge from spatio-sequential regularities of interaction, we draw inspiration from natural organisms. Natural organisms generally have inborn brain structures that encode space, preparing them to detect and learn spatio-sequential regularities of interaction. We design the policy coupling of our agents by pulling sections from these natural brain structures, which leads us to a biologically-inspired developmental cognitive architecture.
 
 ## 6.2: Developmental cognitive architecture
+
+### Continuity from Section 5
+
+The Section 5 program can construct and re-enact sequences of interactions,
+record alternative outcomes, and use remembered interactions in contextual
+anticipation. Its tests support these claims for the cases they exercise, not
+general adaptation or autonomous active perception. Section 5 also raised a
+research question: could an abstract experiment be an agent's own proposal to
+address a gap in its representation? The existing program does not define or
+implement that gap-directed proposal mechanism.
+
+The architecture below proposes an additional spatial organization of
+interaction experience. The Section 5 maze has positions in its environment,
+but its agent does not receive the spatial location and displacement information
+described in §6.4. The architecture, including any relationship between spatial
+knowledge and gap-directed proposals, is therefore a design and research
+direction rather than an implemented extension on this branch.
 
 There are many inborn brain structures that encode spatial information. For example, Gross & Graziano's (1995) Multiple representations of space in the brain discusses the encoding of spatial knowledge in primates. From these kinds of studies, we conclude that it is reasonable to endow our agent with a hard-coded spatial memory, rather then expecting spatial memory to emerge spontaneously. In so doing, we hard-code presupposed knowledge about the environment, namely, knowledge that the environment has a three-dimensional structure. By making this assumption, we restrict our scope to agents that indeed exist in a three-dimensional world, such as automata and physical robots. We could probably not encode the same assumption with agents that exist in fancy abstract worlds, for example bots that crawl the internet.
 
@@ -59,7 +86,15 @@ Top: the _Sequential System_ represents the hierarchical sequential regularity l
 
 Center: _Spatial Memory_ keeps track of the position (relative to the agent) of enacted interactions over the short term. The orange arrowhead represents the agent's position at the center of spatial memory, oriented towards the right. The blue square and the green triangle represent interactions that have been enacted in the front right of the agent. When the agent moves, spatial memory is updated to reflect the relative displacement of enacted interactions, as we will develop on the next section. This egocentric spatial memory is inspired by the [Superior Colliculus](https://en.wikipedia.org/wiki/Superior_colliculus) in the mammal's brain.
 
-Spatial memory is only short-term. It is not intended to construct a long-term map of the environment, but only to keep track of the relative positions where interactions have been recently enacted, in order to detect spatial overlap. For example, the spatial overlap between the interactions _turning towards a prey_ (green trapezoid) and _eating a prey_ (blue square) allows the agent to infer that it is the same _object_ that it has seen earlier and then eaten. The agent can thus associate these two interactions in a _bundle_ that represents the category of entities corresponding to preys.
+Spatial memory is only short-term. It is not intended to construct a long-term
+map of the environment, but to retain the relative positions where interactions
+were recently enacted, in order to detect spatial overlap. In the illustrated
+account, overlap between _turning towards a prey_ and _eating a prey_ can
+support a hypothesis that both interactions concern the same object. The
+agent may then associate them in a _bundle_ representing a category of
+interaction possibilities. Spatial overlap alone does not prove object
+identity: distinct or moving entities, imprecise measurements, and coincidence
+are potential alternative explanations.
 
 Left: the _Ontology_ mechanism records _bundles_ of interactions based on their spatial overlap observed in spatial memory. For example, the blue circle represents the bundle that represents preys; it gathers the interactions that are afforded by preys. The large red square represents the wall object that the agent can experience through the _bump_ interaction (small red square), but that it cannot see in the example in Video 4.1.
 
@@ -67,7 +102,12 @@ Once constructed, bundles allow the evocation of types of objects in spatial mem
 
 Note that the term _Ontology Mechanism_ does not mean to imply that the agent has access to the ontological essence of entities in its environment. Instead, this term denotes the fact that the agent constructs its own ontology of the world on the basis of its interaction experiences.
 
-Right: _Behavior Selection_ mechanism balances the propositions made by the sequential system and by spatial memory, and then selects the next sequence of interactions to try to enact. For example, if the eat interaction is evoked in spatial memory in front of the agent, then the behavior selection mechanism may select eat as the next intended interaction to try to enact.
+Right: the proposed _Behavior Selection_ mechanism balances the propositions
+made by the sequential system and by spatial memory, and then selects the next
+sequence of interactions to try to enact. For example, if an eat interaction
+is evoked in front of the agent, the mechanism may select it as an intended
+interaction. The lesson does not specify a complete selection rule or a
+validated implementation for combining these proposals.
 
 ## 6.3: Demonstrations of a developmental cognitive architecture
 
@@ -108,6 +148,22 @@ The intuition for $τ_t$ is that the agent has sensory information available tha
 
 In Videos 6.1 and 6.2 these sensors were simulated by a function that directly passed $σ_t$ and $τ_t$ from the environment to the agent.
 
+### Worked example: retaining a location after a turn
+
+For a two-dimensional illustration, let the agent's forward direction be the
+positive $x$ axis and its left direction the positive $y$ axis. Suppose a touch
+is recorded at $σ=(1,0)$: one unit in front of the agent. If the agent turns
+left by 90 degrees without translating and the touched location remains
+stationary, the same location is now at $(0,-1)$ in the agent's new frame: one
+unit to its right. The displacement transformation updates the remembered
+coordinate; the touch itself has not moved.
+
+This is a hand-worked consequence of the stated coordinate convention, not a
+trace from an implemented spatial memory. A future test should also cover the
+opposite turn, translation, combined motion, and uncertainty. It should specify
+the transformation's direction explicitly so that agent motion is not confused
+with the corresponding change of coordinates in the egocentric frame.
+
 In automata, $σ_t$ and $τ_t$ can be derived from spatial sensors such as telemeters and accelerometers. The automaton, however, would need to calibrate its spatial sensors to generate $σ_t$ and $τ_t$ with enough precision. If the spatial sensors cannot be satisfactorily calibrated, then the agent's spatial memory would need to implement more complex geometrical operations than simple affine transformations. We still need to investigate how an automaton can autonomously calibrate its spatial sensors, or how spatial memory can implement more complex geometrical operations to deal with uncalibrated sensors.
 
 Notably, the policy coupling in Figure 6.4 also opens the way to including more information in the _Intention_ data structure. This data structure could include more than one intended interaction on each interaction cycle, allowing the robot to control different body parts simultaneously. For example, a two-wheel robot could control each of its wheels separately, by sending an intended interaction associated with each wheel. This would allow generating more sophisticated behaviors than in the experiment of Video 5.3, in which the _move forward_ and _turn_ interactions controlled the two wheels simultaneously in a predefined manner.
@@ -139,5 +195,32 @@ As a basis for comparison, you can get a sense of the number and variety of BICA
 To move on towards higher-level intelligence, we expect that internal simulation of courses of events will be decisive, and ECA supports this. In particular, we believe in the hypothesis supported by Prof. Buzsáki that spatial navigation might ground higher-level reasoning:
 
 * Buzsáki & Moser (2013), Memory, navigation and theta rhythm in the hippocampal-entorhinal system, Nature Neuroscience, 16(2):130-8.
+
+## 6.7: From architecture to testable questions
+
+The following are proposed checks for a future implementation; this branch
+contains no executable architecture or test suite.
+
+1. **Spatial updating.** Given a recorded interaction and a known displacement,
+   verify its new agent-relative location after turns and translations. Include
+   inverse transformations and cases where the location is outside the retained
+   memory. Report the input, transformation, updated coordinate, and analysis.
+2. **Spatial overlap and bundles.** Present repeated interactions at the same
+   location and compare them with interactions at distinct locations, coincident
+   interactions involving different entities, and moving entities. Define the
+   overlap threshold and evidence required for a bundle before interpreting one
+   as a useful category.
+3. **Behavior selection.** Specify how spatial and sequential proposals are
+   combined, including ties and conflicting valences. Hold one source fixed
+   while varying the other, and compare decisions with an appropriate control.
+4. **Representational gaps.** Define an observable gap separately from an
+   ordinary prediction mismatch. Test whether the agent constructs and proposes
+   a candidate because of that gap, using its own interaction history, and
+   compare it with a control without the proposed gap mechanism. Neither spatial
+   overlap nor a new bundle is, by itself, evidence of gap-directed proposal.
+
+These checks separate correctness of the proposed data transformations from
+claims about learning, generalization, or the emergence of cognition. Section 7
+develops the accompanying question of how to evaluate such claims.
 
 This ends Section 6.
