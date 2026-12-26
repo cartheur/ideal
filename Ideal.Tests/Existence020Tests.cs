@@ -86,6 +86,21 @@ public sealed class Existence020Tests
     }
 
     [Fact]
+    public void ReversedEnvironment_WithNegativeValencesAlternatesExperiments()
+    {
+        IExistence existence = new Existence020(e1r2Valence: -1, environment: new ReversedEnvironment());
+        string[] trace = Enumerable.Range(0, 4).Select(cycle =>
+        {
+            string step = existence.Step();
+            output.WriteLine("{0}: {1}", cycle, step);
+            return step;
+        }).ToArray();
+
+        output.WriteLine("Analysis: both e1r2 and e2r1 have negative valence; each painful result causes the next experiment to change.");
+        Assert.Equal(["e1r2 PAINED", "e2r1 PAINED", "e1r2 PAINED", "e2r1 PAINED"], trace);
+    }
+
+    [Fact]
     public void Step_RejectsResultsWithoutDefinedValencedInteractions()
     {
         IExistence existence = new Existence020(environment: new UnknownResultEnvironment());

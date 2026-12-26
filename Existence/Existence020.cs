@@ -6,9 +6,9 @@ namespace Cartheur.Ideal.Existence
 {
     /// <summary>
     ///  * An Existence020 is a sort of Existence010 in which each Interaction has a predefined Valence. When a given Experience is performed and a given Result is obtained, the corresponding Interaction is considered enacted.
-    ///  The Existence020 is PLEASED when the enacted Interaction has a positive or null Valence, and PAINED otherwise.
+    ///  The Existence020 is PLEASED when the enacted Interaction has a zero or positive Valence, and PAINED otherwise.
     ///  By default the existence contains its environment; an optional environment can be supplied for comparison.
-    ///  An Existence020 demonstrates a rudimentary decisional mechanism and a rudimentary learning mechanism. It learns to choose the Experience that induces an Interaction that has a positive valence.  Try to change the Valences of interactions and the method GiveResult(experience) and observe that the Existence020 still learns to enact interactions that have positive valences.
+    ///  It repeats its experiment after a non-negative interaction and switches after a negative one. Change the interaction valences or supply an environment to examine the resulting behavior.
     /// </summary>
     public class Existence020 : Existence010
     {

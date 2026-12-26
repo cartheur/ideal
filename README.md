@@ -37,7 +37,7 @@ Overall, the sensorimotor paradigm allows designing self-motivated agents withou
 
 Interactional motivation is not the only possible motivational drive for sensorimotor agents. Recall that we introduced the drive to learn to predict the result of experiments in §1.4. Importantly, since there is no data in a sensorimotor agent that directly represents the environment's state, a sensorimotor agent can hardly be pre-programmed to perform a predefined task. If you want them to perform a predefined task, you will have to train them rather than program them.
 
-Since sensorimotor agents are not programmed to seek predefined goals, we do not assess their learning by measuring their performance in reaching predefined goals, but by demonstrating the emergence of cognitive behaviors through behavioral analysis. We did our first behavior analysis on §1.4, and we will continue doing behavioral analysis subsequently.
+Since sensorimotor agents in these examples are not programmed to seek predefined goals, the lessons examine their behavior through the interactions they enact. Behavioral analysis can support investigations of emergent cognitive behavior, but the trace of this elementary example alone does not establish emergence or general adaptation. Section 1 introduced behavioral analysis, which the subsequent sections develop further.
 
 ## 2.3: Implementation of interactional motivation
 
@@ -66,7 +66,9 @@ Table 2.3: Algorithm of a rudimentary interactionally motivated system.
 
 Table 2.3, line 01: Interaction `⟨e1,r1⟩` is stored in memory and set with a negative valence `(-1)`. 02: Interaction `⟨e2,r2⟩` is stored in memory and set with a positive valence `(1)`. 05–06: If the agent is pained then it picks another experiment. Lines 07 to 10 implement the same environment as in §1.3. Line 11 retrieves the enacted interaction from the experiment and the result. Lines 12 to 15 set the mood to `PLEASED` for a non-negative valence and `PAINED` for a negative valence.
 
-Notably, if more interactions were specified, the agent would stick to the first interaction it tried that has a positive valence. If all the interactions had a negative valence, the agent would keep trying other interactions. This behavior is still very primitive. In the following Sections, we will address the problem of "scaling up" towards more intelligent behaviors in more complex environments.
+Table 2.3 lists the two interactions that occur in the default environment. The implementation also assigns valences to `e1r2` and `e2r1`, allowing the optional changed-environment exercise to use all four experiment–result combinations.
+
+In this two-experiment example, the agent repeats its experiment after a non-negative interaction and selects the other experiment after a negative interaction. If both enacted interactions are negative, it alternates between the experiments; if a non-negative interaction is reached in this deterministic environment, it continues with that experiment. This is a simple decision rule, not evidence that the agent evaluates every available interaction or will find a pleasing interaction in every environment. Later sections consider more complex behavior.
 
 If you have no interest in programming, then you can skip the rest of this section and proceed to the next.
 
@@ -89,7 +91,7 @@ dotnet test Ideal.sln --configuration Release --logger "console;verbosity=detail
 Project 2 files to modify or to add to Project 1:
 
 ```
-Program.cs ← Uncomment the instruction to run Existence020 instead of Existence010.
+Program.cs ← Selects Existence020 for this branch.
 existence / Existence020.cs ← Overrides Existence010 and implements the algorithm in Table 2.3.
 coupling / interaction / Interaction020.cs ← Overrides Interaction010 and adds a valence attribute.
 ```
@@ -145,7 +147,7 @@ Run the program again. This optional environment returns `r2` for `e1` and `r1` 
 
 The agent continues with `e1` because the enacted interaction `e1r2` has positive valence. Compare this with the baseline, where `e1r1` is painful and the agent switches to `e2`. What would happen if the valence of `e1r2` were negative? Try `new Existence020(e1r2Valence: -1, environment: new Cartheur.Ideal.Environment.ReversedEnvironment())` and explain the resulting trace.
 
-The detailed test output also prints the reversed-environment trace followed by its analysis.
+In that modified example, `e1r2` and `e2r1` both have negative valence, so the agent alternates between the two experiments and remains `PAINED`. The detailed test output prints and explains both reversed-environment cases.
 
 `IEnvironment` returns a result label for the chosen experiment. The existence looks up its existing result and predefined valenced interaction; it reports an error for an unknown result or interaction instead of inventing a valence. The default construction, `new Existence020()`, retains the original lesson and does not require the optional environment.
 
