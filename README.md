@@ -98,6 +98,19 @@ If you wish to do the optional programming activities, then your activity for Se
 
 To install Project 1, clone this repository using the command `git clone https://github.com/cartheur/ideal`. Note that it is on the `01-embodied-paradigm` branch.
 
+Build and run Project 1 with the .NET 10 SDK:
+
+```
+dotnet build Ideal.sln --configuration Release
+dotnet run --project Ideal.csproj --configuration Release --no-build
+```
+
+Run the tests and display each iteration of the documented trace:
+
+```
+dotnet test Ideal.sln --configuration Release --logger "console;verbosity=detailed"
+```
+
 Project 1:
 
 ```
@@ -111,25 +124,41 @@ coupling / interaction / Interaction010.cs
 ```
 ## 1.4: Behavioral analysis of an embodied system based on its activity trace
 
-Table 1.4 shows the trace that you should see in the console if you ran Project 1. If you did not run it, review the algorithm presented in the previous section to understand the trace.
+Table 1.4 shows the trace checked by the test and printed by the program for its first 11 cycles. If you did not run it, review the algorithm presented in the previous section to understand the trace.
 
 ```
 Table 1.4: activity trace of a rudimentary embodied system.
 
 0: e1r1 FRUSTRATED
-1: e1r1 SELF-SATISFIED
-2: e1r1 SELF-SATISFIED
-3: e1r1 SELF-SATISFIED
+1: e1r1 SELF_SATISFIED
+2: e1r1 SELF_SATISFIED
+3: e1r1 SELF_SATISFIED
 4: e1r1 BORED
 5: e2r2 FRUSTRATED
-6: e2r2 SELF-SATISFIED
-7: e2r2 SELF-SATISFIED
-8: e2r2 SELF-SATISFIED
-9: e2r2  BORED
-10: e1r1 SELF-SATISFIED
+6: e2r2 SELF_SATISFIED
+7: e2r2 SELF_SATISFIED
+8: e2r2 SELF_SATISFIED
+9: e2r2 BORED
+10: e1r1 SELF_SATISFIED
 ```
 
 Your activity, for Section 1, is to understand the trace in Table 1.4. What does `e1r1` mean on Cycle 0? Why is the agent `FRUSTRATED` on Cycles 0 and 5? Why is it `BORED` on Cycle 4? Why is it not `FRUSTRATED` on Cycle 10?
+
+The test verifies this trace, including the return to the first experiment. With the detailed test command above, the trace appears under `Standard Output Messages`; the test run reports two passing tests.
+
+- **Cycle 0:** `e1r1` means experiment `e1` produced result `r1`. The agent has no previous result for `e1` to anticipate, so it is `FRUSTRATED` and records the interaction.
+- **Cycles 1–4:** The agent anticipates `r1` correctly. After four consecutive correct anticipations, it becomes `BORED` on cycle 4.
+- **Cycle 5:** Boredom causes the agent to switch to `e2`. Its result, `r2`, has not yet been learned for that experiment, so the agent is `FRUSTRATED` and records the interaction.
+- **Cycles 6–9:** The agent correctly anticipates `r2` four times and becomes `BORED` again.
+- **Cycle 10:** The agent switches back to `e1` and correctly anticipates `r1` from its earlier interaction. It is `SELF_SATISFIED`, demonstrating that the interaction was retained.
+
+This trace demonstrates anticipation, memory, and boredom in the embodied model. It does not yet demonstrate the valence-driven motivation introduced in Section 2.
+
+### Preparing for Section 2
+
+Section 2 builds on the interaction `⟨experiment, result⟩` by assigning it a valence: a negative valence is painful, while zero or positive valence is pleasing. Its introductory example uses that valence to select experiments; it does not combine valence with Section 1's anticipation and boredom in the baseline algorithm. The Section 2 programming activity invites the learner to combine those motivational principles, and allows more than one solution.
+
+When moving to the `02-interactional-motivation` branch, first verify its documented trace and the effect of changing an interaction's valence. Keep the Section 1 trace as a regression check where the earlier implementation is retained, and treat the combined-motivation activity as an exercise rather than an assumed baseline behavior.
 
 ## 1.5: Readings about the embodied paradigm
 

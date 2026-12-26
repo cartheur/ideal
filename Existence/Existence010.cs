@@ -7,7 +7,7 @@ namespace Cartheur.Ideal.Existence
     {
         private Mood mood;
         private int selfSatisfactionCounter = 0;
-        private Experiment previousExperience;
+        private Experiment? previousExperience;
 
         protected Dictionary<string, Experiment> Experiences = new Dictionary<string, Experiment>();
         protected Dictionary<string, Result> Results = new Dictionary<string, Result>();
@@ -46,7 +46,7 @@ namespace Cartheur.Ideal.Existence
         {
             if (!Interactions.ContainsKey(label))
                 Interactions.Add(label, CreateInteraction(label));
-            return Interactions.ContainsKey(label) ? Interactions[label] : null;
+            return Interactions[label];
         }
         /// <summary>
         /// Create an interaction as a tuple <experience, result>.
@@ -92,7 +92,7 @@ namespace Cartheur.Ideal.Existence
         {
             if (!Experiences.ContainsKey(label))
                 Experiences.Add(label, CreateExperience(label));
-            return Experiences.ContainsKey(label) ? Experiences[label] : null;
+            return Experiences[label];
         }
         protected static Experiment CreateExperience(string label)
         {
@@ -105,16 +105,12 @@ namespace Cartheur.Ideal.Existence
         /// <returns>The other experience.</returns>
         protected Experiment GetOtherExperience(Experiment experience)
         {
-            Experiment otherExperience = null;
             foreach (Experiment e in Experiences.Values)
             {
                 if (e != experience)
-                {
-                    otherExperience = e;
-                    break;
-                }
+                    return e;
             }
-            return otherExperience;
+            throw new InvalidOperationException("Another experiment is required to switch experiences.");
         }
 
         #endregion
@@ -135,18 +131,14 @@ namespace Cartheur.Ideal.Existence
         /// Finds an interaction from its experience.
         /// </summary>
         /// <param name="experience">The experience.</param>
-        /// <returns>The interaction.</returns>
-        protected Result Predict(Experiment experience)
+        /// <returns>The anticipated result, or null if no interaction has been learned.</returns>
+        protected Result? Predict(Experiment experience)
         {
-            Interaction interaction = null;
-            Result anticipatedResult = null;
+            Result? anticipatedResult = null;
 
             foreach (Interaction i in Interactions.Values)
                 if (i.GetExperience().Equals(experience))
-                    interaction = i;
-
-            if (interaction != null)
-                anticipatedResult = interaction.GetResult();
+                    anticipatedResult = i.GetResult();
 
             return anticipatedResult;
         }
@@ -178,7 +170,7 @@ namespace Cartheur.Ideal.Existence
 
         public Experiment GetPreviousExperience()
         {
-            return previousExperience;
+            return previousExperience ?? throw new InvalidOperationException("The previous experience has not been initialized.");
         }
         public void SetPreviousExperience(Experiment previousExperience)
         {
@@ -215,7 +207,7 @@ namespace Cartheur.Ideal.Existence
                 SetSelfSatisfactionCounter(0);
             }
 
-            Result anticipatedResult = Predict(experience);
+            Result? anticipatedResult = Predict(experience);
             Result result = ReturnResult010(experience);
             AddOrGetPrimitiveInteraction(experience, result);
 
