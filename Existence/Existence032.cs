@@ -94,7 +94,7 @@ namespace Ideal.Existence
         protected override List<IAnticipation> GetDefaultAnticipations()
         {
             List<IAnticipation> anticipations = new List<IAnticipation>();
-            foreach (Interaction i in anticipations)
+            foreach (Interaction i in Interactions.Values)
             {
                 Interaction032 interaction = (Interaction032)i;
                 if (interaction.IsPrimitive())

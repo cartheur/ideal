@@ -1,16 +1,26 @@
 ﻿using Ideal.Agent;
 using Ideal.Coupling.Interaction;
 using Ideal.Coupling;
-using System.Diagnostics;
 
 namespace Ideal.Existence
 {
     /// <summary>
-    /// Like Existence030, Existence032 can adapt to Environment010, Environment020, and Environment030. Again, it is PLEASED when the enacted Interaction has a positive or null Valence, and PAINED otherwise. Additionally, like Existence010, Existence032 is SELF-SATISFIED when it correctly anticipated the result, and FRUSTRATED otherwise. It is also BORED when it has been SELF-SATISFIED for too long. Try to change the Valences of interactions and the reality defined in Existence2.initExistence(), and observe that Existence032 tries to balance satisfaction and pleasure. (when the valence of interaction are all set to 0, then only satisfaction/frustration/boredom drives Existence032's choices) Existence032 illustrates the benefit of implementing different motivational dimensions.
+    /// Combines the valence of an enacted interaction with satisfaction or
+    /// frustration about whether the intended interaction occurred. Boredom
+    /// changes selection after the satisfaction threshold has been reached.
     /// </summary>
     /// <seealso cref="Ideal.Existence.Existence032" />
     public class Existence033 : Existence032
     {
+        /// <summary>The valence response from the most recent step, if one has occurred.</summary>
+        public Mood? InteractionMood { get; private set; }
+
+        /// <summary>The prediction response from the most recent step, if one has occurred.</summary>
+        public Mood? PredictionMood { get; private set; }
+
+        /// <summary>Whether the latest selection used the boredom rule.</summary>
+        public bool WasBored { get; private set; }
+
         public override string Step()
         {
 
@@ -18,9 +28,7 @@ namespace Ideal.Existence
             Interaction032 intendedInteraction = (Interaction032)SelectInteraction(anticipations);
             Experiment experience = intendedInteraction.GetExperience();
 
-            //Result result = ReturnResult010(experience);
-            //Result result = ReturnResult030(experience);
-            Result result = ReturnResult031(experience);
+            Result result = GetEnvironmentResult(experience);
 
             Interaction030 enactedInteraction = GetInteraction(experience.GetLabel() + result.GetLabel());
             Console.WriteLine("Enacted " + enactedInteraction.ToString());
@@ -31,27 +39,29 @@ namespace Ideal.Existence
                 Console.WriteLine("Alternate " + enactedInteraction.GetLabel());
             }
 
-            if (enactedInteraction.GetValence() >= 0)
-                this.SetMood(Mood.Pleased);
-            else
-                this.SetMood(Mood.Pained);
+            InteractionMood = enactedInteraction.GetValence() >= 0 ? Mood.Pleased : Mood.Pained;
 
             if (enactedInteraction == intendedInteraction)
             {
-                this.SetMood(Mood.SelfSatisfied);
+                PredictionMood = Mood.SelfSatisfied;
                 IncrementSelfSatisfactionCounter();
             }
             else
             {
-                this.SetMood(Mood.Frustrated);
+                PredictionMood = Mood.Frustrated;
                 this.SetSelfSatisfactionCounter(0);
             }
 
+            // Preserve the inherited single-mood API as the prediction response.
+            SetMood(PredictionMood.Value);
             this.LearnCompositeInteraction(enactedInteraction);
             this.SetEnactedInteraction(enactedInteraction);
 
-            return this.GetMood().ToString();
+            return $"{InteractionMood} | {PredictionMood}" + (WasBored ? " | Bored" : "");
         }
+
+        /// <summary>By default this variant uses the changing Environment031.</summary>
+        protected override Result GetEnvironmentResult(Experiment experience) => ReturnResult031(experience);
 
         /// <summary>
         /// Compute the system's mood and choose the next experience based on the previous interaction.
@@ -63,8 +73,9 @@ namespace Ideal.Existence
 
             anticipations.Sort();
             Interaction032 intendedInteraction = (Interaction032)this.GetOtherInteraction(null);
+            WasBored = GetSelfSatisfactionCounter() >= BoredomLevel;
 
-            if (GetSelfSatisfactionCounter() < this.BoredomLevel)
+            if (!WasBored)
             {
                 if (anticipations.Count > 0)
                 {
@@ -77,7 +88,6 @@ namespace Ideal.Existence
             }
             else
             {
-                //Trace.AddEventElement("mood", "Bored");
                 this.SetSelfSatisfactionCounter(0);
                 if (anticipations.Count == 1)
                     intendedInteraction = (Interaction032)this.GetOtherInteraction(((Anticipation032)anticipations[0]).GetInteraction());

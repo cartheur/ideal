@@ -16,7 +16,7 @@ namespace Ideal.Existence
 
             // Change the call to the function returnResult to change the environment.
 
-            Result result = ReturnResult010(experience);
+            Result result = GetEnvironmentResult(experience);
             //Result result = ReturnResult030(experience);
             //Result result = ReturnResult031(experience);
 
@@ -34,6 +34,12 @@ namespace Ideal.Existence
 
             return GetMood().ToString();
 
+        }
+
+        /// <summary>Returns the result for this experiment in the selected environment.</summary>
+        protected virtual Result GetEnvironmentResult(Experiment experience)
+        {
+            return ReturnResult010(experience);
         }
 
         public new void LearnCompositeInteraction(Interaction030 enactedInteraction)

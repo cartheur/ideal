@@ -21,6 +21,8 @@ namespace Ideal.Existence
 
         protected new void InitExistence()
         {
+            // Environment030 starts before any experiment has been performed.
+            SetPreviousExperience(null);
             Experiment e1 = AddOrGetExperience(LABEL_E1);
             Experiment e2 = AddOrGetExperience(LABEL_E2);
             Result r1 = CreateOrGetResult(LABEL_R1);
