@@ -105,7 +105,7 @@ dotnet build Ideal.sln --configuration Release
 dotnet run --project Ideal.csproj --configuration Release --no-build
 ```
 
-Run the tests and display each iteration of the documented trace:
+Run the tests and display their traces and explanations:
 
 ```
 dotnet test Ideal.sln --configuration Release --logger "console;verbosity=detailed"

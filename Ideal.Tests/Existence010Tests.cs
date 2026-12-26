@@ -26,6 +26,10 @@ public sealed class Existence010Tests
             })
             .ToArray();
 
+        output.WriteLine("Analysis: the first result for each experiment is unanticipated, causing FRUSTRATED.");
+        output.WriteLine("Four correct anticipations lead to BORED and a switch to the other experiment.");
+        output.WriteLine("On cycle 10, the remembered e1r1 interaction allows a correct anticipation.");
+
         Assert.Equal(
         [
             "e1r1 FRUSTRATED",
