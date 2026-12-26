@@ -84,33 +84,12 @@ namespace Ideal.Environment
                     if (i == m_y && j == m_x)
                         Console.Write(m_agent[m_o]);
                     else
-                    if ((m_o == ORIENTATION_UP) && (m_y > 0) && (_board[m_y - 1, m_x] == ' '))
-                    {
-                        m_y--;
-                        enactedInteraction = this.GetExistence().AddOrGetPrimitiveInteraction(">t", 0);
-                    }
-
-                    if ((m_o == ORIENTATION_DOWN) && (m_y < HEIGHT - 1) && (_board[m_y + 1, m_x] == ' '))
-                    {
-                        m_y++;
-                        enactedInteraction = this.GetExistence().AddOrGetPrimitiveInteraction(">t", 0);
-                    }
-
-                    if ((m_o == ORIENTATION_RIGHT) && (m_x < WIDTH - 1) && (_board[m_y, m_x + 1] == ' '))
-                    {
-                        m_x++;
-                        enactedInteraction = this.GetExistence().AddOrGetPrimitiveInteraction(">t", 0);
-                    }
-                    if ((m_o == ORIENTATION_LEFT) && (m_x > 0) && (_board[m_y, m_x - 1] == ' '))
-                    {
-                        m_x--;
-                        enactedInteraction = this.GetExistence().AddOrGetPrimitiveInteraction(">t", 0);
-                    }
-                    Console.Write(_board[i, j]);
+                        Console.Write(_board[i, j]);
                 }
                 Console.WriteLine();
             }
 
+            Console.WriteLine("Maze intended " + intendedInteraction.GetLabel() + "; enacted " + enactedInteraction.GetLabel());
             return enactedInteraction;
         }
         /// <summary>
@@ -151,13 +130,13 @@ namespace Ideal.Environment
                 enactedInteraction = this.GetExistence().AddOrGetPrimitiveInteraction(">t", 0);
             }
 
-            if ((m_o == ORIENTATION_DOWN) && (m_y < HEIGHT) && (_board[m_y + 1, m_x] == ' '))
+            if ((m_o == ORIENTATION_DOWN) && (m_y < HEIGHT - 1) && (_board[m_y + 1, m_x] == ' '))
             {
                 m_y++;
                 enactedInteraction = this.GetExistence().AddOrGetPrimitiveInteraction(">t", 0);
             }
 
-            if ((m_o == ORIENTATION_RIGHT) && (m_x < WIDTH) && (_board[m_y, m_x + 1] == ' '))
+            if ((m_o == ORIENTATION_RIGHT) && (m_x < WIDTH - 1) && (_board[m_y, m_x + 1] == ' '))
             {
                 m_x++;
                 enactedInteraction = this.GetExistence().AddOrGetPrimitiveInteraction(">t", 0);
@@ -167,11 +146,6 @@ namespace Ideal.Environment
                 m_x--;
                 enactedInteraction = this.GetExistence().AddOrGetPrimitiveInteraction(">t", 0);
             }
-            {
-                m_x--;
-                enactedInteraction = this.GetExistence().AddOrGetPrimitiveInteraction(">t", 0);
-            }
-
             return enactedInteraction;
         }
         /// <summary>
@@ -183,8 +157,8 @@ namespace Ideal.Environment
             Interaction040 enactedInteraction = this.GetExistence().AddOrGetPrimitiveInteraction("-t", 0);
 
             if ((m_o == ORIENTATION_UP && m_y > 0 && _board[m_y - 1, m_x] == ' ') ||
-                (m_o == ORIENTATION_DOWN && m_y < HEIGHT && _board[m_y + 1, m_x] == ' ') ||
-                (m_o == ORIENTATION_RIGHT && m_x < WIDTH && _board[m_y, m_x + 1] == ' ') ||
+                (m_o == ORIENTATION_DOWN && m_y < HEIGHT - 1 && _board[m_y + 1, m_x] == ' ') ||
+                (m_o == ORIENTATION_RIGHT && m_x < WIDTH - 1 && _board[m_y, m_x + 1] == ' ') ||
                 (m_o == ORIENTATION_LEFT && m_x > 0 && _board[m_y, m_x - 1] == ' '))
             {
                 enactedInteraction = this.GetExistence().AddOrGetPrimitiveInteraction("-f", 0);
@@ -200,9 +174,9 @@ namespace Ideal.Environment
         {
             Interaction040 enactedInteraction = this.GetExistence().AddOrGetPrimitiveInteraction("\\t", 0);
 
-            if ((m_o == ORIENTATION_UP && m_x > 0 && _board[m_y, m_x + 1] == ' ') ||
-                (m_o == ORIENTATION_DOWN && m_x < WIDTH && _board[m_y, m_x - 1] == ' ') ||
-                (m_o == ORIENTATION_RIGHT && m_y < HEIGHT && _board[m_y + 1, m_x] == ' ') ||
+            if ((m_o == ORIENTATION_UP && m_x < WIDTH - 1 && _board[m_y, m_x + 1] == ' ') ||
+                (m_o == ORIENTATION_DOWN && m_x > 0 && _board[m_y, m_x - 1] == ' ') ||
+                (m_o == ORIENTATION_RIGHT && m_y < HEIGHT - 1 && _board[m_y + 1, m_x] == ' ') ||
                 (m_o == ORIENTATION_LEFT && m_y > 0 && _board[m_y - 1, m_x] == ' '))
             {
                 enactedInteraction = GetExistence().AddOrGetPrimitiveInteraction("\\f", 0);
@@ -219,9 +193,9 @@ namespace Ideal.Environment
             Interaction040 enactedInteraction = this.GetExistence().AddOrGetPrimitiveInteraction("/t", 0);
 
             if ((m_o == ORIENTATION_UP && m_x > 0 && _board[m_y, m_x - 1] == ' ') ||
-                (m_o == ORIENTATION_DOWN && m_x < WIDTH && _board[m_y, m_x + 1] == ' ') ||
+                (m_o == ORIENTATION_DOWN && m_x < WIDTH - 1 && _board[m_y, m_x + 1] == ' ') ||
                 (m_o == ORIENTATION_RIGHT && m_y > 0 && _board[m_y - 1, m_x] == ' ') ||
-                (m_o == ORIENTATION_LEFT && m_y < HEIGHT && _board[m_y + 1, m_x] == ' '))
+                (m_o == ORIENTATION_LEFT && m_y < HEIGHT - 1 && _board[m_y + 1, m_x] == ' '))
             {
                 enactedInteraction = this.GetExistence().AddOrGetPrimitiveInteraction("/f", 0);
             }

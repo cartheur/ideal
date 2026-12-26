@@ -20,14 +20,20 @@ namespace Ideal.Environment
         private int[] board = { 6, 3, 5, 4, 7, 3, 5, 3, 1, 5, 6, 3, 5, 4, 7, 3, 5, 3, 9, 5 };
         //private int[] board = {6, 3, 5, 4, 7, 3, 5, 3, 9, 5};	
 
-        public EnvironmentString(Existence050 existence) : base(existence)
+        public EnvironmentString(Existence050 existence) : base(existence) { }
+
+        protected override void Init()
         {
-            existence.AddOrGetPrimitiveInteraction(">t", 4);   // step_up
-            existence.AddOrGetPrimitiveInteraction(">f", -10); // step_down
-            existence.AddOrGetPrimitiveInteraction("-t", -4);  // feel_up
-            existence.AddOrGetPrimitiveInteraction("-f", -4);  // feel_down
-            existence.AddOrGetPrimitiveInteraction("it", 4);   // swap
-            existence.AddOrGetPrimitiveInteraction("if", -10); // not_swp
+            var existence = GetExistence();
+            var step = existence.AddOrGetPrimitiveInteraction(">t", 4);
+            existence.AddOrGetPrimitiveInteraction(">f", -10);
+            var feel = existence.AddOrGetPrimitiveInteraction("-t", -4);
+            existence.AddOrGetPrimitiveInteraction("-f", -4);
+            var swap = existence.AddOrGetPrimitiveInteraction("it", 4);
+            existence.AddOrGetPrimitiveInteraction("if", -10);
+            existence.AddOrGetAbstractExperience(step);
+            existence.AddOrGetAbstractExperience(feel);
+            existence.AddOrGetAbstractExperience(swap);
         }
 
         public override Interaction Enact(Interaction intendedInteraction)
@@ -77,7 +83,7 @@ namespace Ideal.Environment
             Interaction040 enactedInteraction = this.GetExistence().AddOrGetPrimitiveInteraction("-f", 0);
 
             if ((position < WIDTH - 1) && (board[position] <= board[position + 1]))
-                enactedInteraction = this.GetExistence().AddOrGetPrimitiveInteraction(">t", 0);
+                enactedInteraction = this.GetExistence().AddOrGetPrimitiveInteraction("-t", 0);
 
             return enactedInteraction;
         }

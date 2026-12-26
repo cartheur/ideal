@@ -15,10 +15,11 @@ namespace Ideal.Existence
 
         protected override void InitExistence()
         {
-            // You can instantiate another environment here.
-            _environment = new Environment050(this);
-            //_environment = new EnvironmentMaze(this);
+            _environment = CreateEnvironment();
         }
+
+        // Called during base construction; overrides must not depend on derived fields.
+        protected virtual IEnvironment CreateEnvironment() => new Environment050(this);
 
         public override string Step()
         {

@@ -14,7 +14,7 @@ namespace Ideal.Existence
 
         private IEnvironment _environment;
 
-        protected IEnvironment GetEnvironment()
+        protected new IEnvironment GetEnvironment()
         {
             return _environment;
         }

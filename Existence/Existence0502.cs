@@ -11,7 +11,7 @@ namespace Ideal.Existence
     {
         private IEnvironment _environment;
 
-        protected IEnvironment GetEnvironment()
+        protected new IEnvironment GetEnvironment()
         {
             return this._environment;
         }
@@ -87,7 +87,7 @@ namespace Ideal.Existence
             }
         }
 
-        protected Interaction032 SelectInteraction(List<IAnticipation> anticipations)
+        protected new Interaction032 SelectInteraction(List<IAnticipation> anticipations)
         {
             anticipations.Sort();
             foreach (IAnticipation anticipation in anticipations)

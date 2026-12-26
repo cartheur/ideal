@@ -6,7 +6,10 @@ An ideal algorithm for control in the manner of Cybernetics. This branch contain
 
 ## Code module
 
-This branch contains the modules 050 and 051 that expand upon code from the continuity of the previous branches.
+This branch contains `Existence050` and the alternative implementations
+`Existence0501` and `Existence0502`, building on the preceding sections. The
+principal lesson and maze tests use `Existence050`; the alternatives have
+short characterization traces and have not been established as equivalent.
 
 # Section 5: An introduction to radical interactionism
 
@@ -41,6 +44,29 @@ Overall, RI helps better understand embodiment and sensorimotor learning by plac
 
 ## 5.2: Recursive learning with radical interactionism
 
+### Implementation checkpoint
+
+The current default program runs `Existence050` with `Environment050`. Run
+`dotnet run --configuration Release` for its 20 decision cycles, or
+`dotnet run --configuration Release -- --maze` to run the maze instead. Use
+`dotnet test Ideal.sln --configuration Release --logger "console;verbosity=detailed"`
+for the tests and their accompanying analyses. In the deterministic default
+trace, a composite formed from experienced interactions is selected and enacted
+at iteration 7; at iteration 8 its first component fails and enaction is
+interrupted. An experiment records that alternative outcome, and a controlled
+test shows how an alternative can alter contextual anticipation.
+
+These observations characterize the implemented mechanism in a particular
+environment. They do not establish that the agent identifies a gap in its
+representation, proposes an action to repair it, or exhibits general emergent
+adaptation. Those remain questions for further experimental design, including
+controls and alternative environments. In the 20-decision maze test, the agent
+learns and re-enacts a move–turn composite, but also later bumps into a wall.
+A separate controlled test supplies contrasting sensory memories and shows that
+they can change the chosen interaction. Because those memories are supplied,
+the test does not show that the agent learned active perception autonomously.
+See [Section 5 test analysis](SECTION-5-ANALYSIS.md) for output and limitations.
+
 Radical interactionism models the policy coupling, i.e., the agent/environment coupling in the same way as the cognitive coupling, e.g., the proactive/reactive coupling presented in §4.3, by using intended interactions and enacted interactions. This unification of the model helps better understand recursive self-programming. Figure 5.2 illustrates this recursivity.
 
 ![Figure-52](/images/052-1.png)
@@ -48,7 +74,51 @@ Figure 5.2: Recursive learning in radical interactionism.
 
 At the beginning of decision cycle $t_d$ (dashed loop in Figure 5.2), the agent's decisional mechanism chooses the intended composite interaction $i_{cd}$ from amongst the set $C_d$ of composite interactions known at time $t_d$. The enaction of $i_{cd}$ consists of trying to enact the $k$ primitive interactions $i_{p1} ... i_{pk}$ that constitute $i_{cd} one after another (solid loops). If the enaction of $i_{pj}$ fails ($e_{pj} ≠ i_{pj}$) then the enaction of $i_{cd}$ is interrupted. The decisional mechanism then receives the actually enacted composite interaction $e_{cd}$ corresponding to the sequence $⟨e_{p1}, . . . , e_{pj}⟩, j ≤ k$. From the perspective of the decisional mechanism, $e_{cd}$ thus seems to be enacted as a single interaction in a virtual "environment known by the agent at time $t_d$" (dashed-line box). Because the primitive loop (plain line) and the decisional loop (dashed line) use the same entities (interactions), the learning mechanism that applies to the primitive loop can apply in the same way to the decisional loop, which allows recursive learning of increasingly complex composite interactions.
 
-Because each instance of agent learns different composite interactions depending on its individual experience, the cognitive part of each agent -- the "decisional mechanism" in Figure 5.2 -- develops its own individual vision of the world -- the environment known at time $t_d$. As a result, over time, each instance of agent interprets the world in its own way and makes individual decisions, which leads to individual sense-making and free will. This has been specifically argued by a branch of cognitive science called _theory of enaction_, e.g., references in §4.7.
+Because learned composite interactions depend on experience, different agents
+may develop different interaction histories and make different decisions. The
+theory of enaction interprets such individual histories in terms of sense-making
+(see §4.7). Claims about free will are philosophical interpretations, not
+conclusions established by the code or these tests.
+
+### Deeper consideration: from a representational gap to an interaction proposal
+
+Section 4 introduced a possible role for an abstract experiment beyond naming
+an already experienced sequence: it could be the agent's own proposal for
+addressing a gap in its representation. On this view, the agent would identify
+an unresolved possibility in a context, construct an intended interaction
+from its interaction history, attempt to enact it, and use the outcome to
+revise later proposals. The experimenter would specify the primitive
+interaction interface and environment, but would not supply the completed
+candidate sequence as the agent's proposal.
+
+Radical interactionism provides a way to express this possibility. The proposed
+candidate is an intended interaction; the environment returns an enacted
+interaction; and any difference between them can be retained as an alternative
+outcome of the abstract experiment. Contextual anticipations can then take
+remembered interactions and their valences into account. Because intended and
+enacted interactions share the same kind of representation, the question can
+be considered for learned composites as well as primitive interactions.
+
+These ingredients do not by themselves implement the proposed process. In the
+current program, composites are constructed from previously enacted
+interactions and may subsequently be selected. A mismatch can be recorded and
+can influence a later anticipation, but it does not automatically identify a
+representational gap or cause the agent to construct a new candidate. An
+unexpected outcome, uncertainty, and an absent representation are distinct
+possibilities; an investigation must define which one constitutes the gap and
+how it produces a proposal. A mismatch need not be a gap, and a gap need not
+first appear as a mismatch.
+
+The Section 5 tests illustrate parts of this account without assuming the
+missing mechanism. The default trace shows an experience-derived composite
+being selected and later interrupted; a controlled test shows that different
+sensory contexts can change a choice when relevant memories are supplied. To
+test gap-directed proposal itself, future experiments must specify an observable
+gap, show that the agent constructs and proposes a candidate in response to it,
+and compare the outcome with a suitable control that lacks the proposed
+mechanism. The trace, any improvement, and disconfirming cases should all be
+reported. Until then, this remains a research hypothesis rather than an
+established explanation of the present agent.
 
 ## 5.3: A radical interactionist program
 
@@ -132,14 +202,22 @@ The next video explains and illustrates how this algorithm works.
 
 Instead of using plain-text traces to analyze the agent's activity as done in the previous sections, examine the details presented in Video 5.5.
 
-Importantly, Video 5.5 shows the emergence of active perception as the agent finds regularities of interaction and programs itself. The emergence of active perception radically differentiates the developmental approach from traditional AI approaches because it considers perception as a functional adaptation rather than as a mere interpretation of input data.
+Video 5.5 presents an interpretation of active perception as the agent finds
+regularities of interaction and programs itself. This developmental account
+considers perception as a functional adaptation rather than merely an
+interpretation of input data. The local tests do not independently establish
+the emergence of active perception in the demonstration or this implementation.
 
 Video 5.5 also presents a summary explanation of our fully recursive self-programming algorithm based upon Figure 4.2 and the evolution of work. The experiment was designed to demonstrate this recursivity by offering hierarchical regularities of interaction in the policy coupling between the agent and the environment.
 
 [VIDEO](https://www.youtube.com/watch?v=LVZ0cPpmSu8)
 Video 5.5: Demonstrating the emergence of active perception from regularities of interaction.
 
-The agent's active perception comes from the fact that it learns to use sensorimotor interactions that have a slightly negative valence to identify context in which it can confidently enact interactions that have a strong positive valence, and avoid enacting interactions that have a strong negative valence.
+The proposed account is that the agent learns to use sensorimotor interactions
+with slightly negative valence to identify contexts in which it can enact
+strongly positive interactions and avoid strongly negative ones. Testing this
+account requires observing the learned use of sensing and comparing outcomes
+with appropriate controls.
 
 You can also play with the online demo in this section: [Small Loop](http://liris.cnrs.fr/ideal/demo/small-loop/). It allows you to remodel the environment by changing walls into empty cells and vice versa by clicking on the grid. If you rerun the agent in a different environment, you will observe that it may learn different behaviors. This is because it may program itself differently depending on its individual experience. This training effect, made possible by self-programming, is also shown in this video.
 
@@ -189,13 +267,21 @@ Lines 102 and 103: If the enacted interaction is not the intended interaction, a
 
 Lines 104 to 106: Learn the three higher-level composite interactions as explained in Figure 4.4.
 
-Lines 201 to 212: The proclivity of anticipation is now balanced depending on the odds of obtaining the afforded interaction (Lines 103 to 205) and the odds of obtaining a different enacted interaction (Lines 206 to 211).
+Lines 201 to 212: Anticipation combines contributions from activated intended
+interactions and remembered alternative outcomes. The implementation uses
+interaction weight multiplied by valence; these scores are not calibrated
+probabilities of the outcomes. As discussed in §5.2, recording and anticipating
+an alternative may be relevant to a future gap-directed proposal mechanism, but
+does not itself construct such a proposal.
 
 ## 5.8: Implementation of radical interactionist agents
 
 Project 5 implements the algorithm described in §5.4 and §5.7 to let you run your first fully recursive RI agent.
 
-You can use it with the `EnvironmentMaze` to reproduce similar behaviors as in Video 5.5. The behaviors will be similar but not exactly the same because small differences in the algorithm generate different choices when the choice is arbitrary, which leads to different learning.
+The original exercise proposes using `EnvironmentMaze` to investigate behavior
+similar to Video 5.5. The current default is `Environment050`; the maze is not
+yet validated as a reproduction of that demonstration. The relationship
+between any observed trace and active perception requires further investigation.
 
 Project 5: modified or new files since Project 4.
 
@@ -208,7 +294,9 @@ environment / Environment050.cs ← A new implementation of Environment040.
 environment / EnvironmentMaze.cs ← The Maze environment.
 ```
 
-For Section 5, your only programming activity is to run `Existence050` in the Maze environment and report the trace that you obtain. You should observe that `Existence050` behaves similarly to the agent in the demonstration in Video 5.5.
+An extension of the Section 5 programming activity is to run `Existence050` in
+the maze and analyze its trace against explicit behavioral criteria. This is
+not yet a validated reproduction of the behavior in Video 5.5.
 
 Project 5 could also be used to replicate our various demonstrations as they are shown in Video 4.1, Video 5.3, and Video 5.5. However, you would have to reimplement the corresponding environments or program. The section below provides, nonetheless, a few indications on how to proceed, in case you would like to do it:
 
@@ -223,5 +311,47 @@ Project 5 could also be used to replicate our various demonstrations as they are
 5. You can also replicate the demonstration in Video 5.5 using the Ernest Project in the [NetLogo](https://ccl.northwestern.edu/netlogo/) environment. Follow the instructions provided on the Online Demonstration Page. You can also re-implement our [NetLogo extension](https://code.google.com/archive/p/imos-netlogo/) to use Project 5.
 
 Note that the Ernest project was a previous version of the algorithm which no longer complies with the notation and vocabulary used in this course. You may, thus, have difficulties to find your way around it. Be  aware that the Vacuum Environment was developed anarchically over the years to test various experiments as they went. It is not a standardized environment and you may find it abhorrent.
+
+## 5.9: From interaction learning to a cognitive architecture
+
+The longer-term goal of this course can be stated as follows: to develop an
+agent that constructs and revises its own useful understanding of the world
+from motivated interactions, and uses that understanding to propose and enact
+increasingly appropriate interactions in new situations. This is a research
+direction, not an outcome that the present implementation has established.
+
+Sections 1–5 have provided a foundation for investigating that goal. The
+Section 5 agent can retain sequences of enacted interactions, select and
+recursively enact learned composites, record unexpected outcomes, and use
+remembered outcomes in context-sensitive anticipation. The tests demonstrate
+these mechanisms in particular settings. The maze trace shows a learned
+move–turn sequence being re-enacted and later interrupted by a bump; the
+sensory-context comparison shows how a choice can change when relevant
+memories are supplied. Neither observation establishes general adaptation or
+the autonomous learning of active perception. The evidence and its limits are
+discussed in [Section 5 test analysis](SECTION-5-ANALYSIS.md).
+
+Section 4 also proposed that an abstract experiment might be the agent's own
+candidate for addressing a gap in its representation. Section 5 expresses
+both the intended candidate and its outcome as interactions, providing a
+common vocabulary for investigating that possibility. The present agent does
+not yet identify a defined gap or generate a candidate in response to one:
+its composites are constructed from previously enacted interactions, and a
+mismatch alone is not evidence of gap-directed proposal.
+
+Section 6 extends the question from sequential to spatio-sequential learning.
+Its proposed developmental cognitive architecture combines the sequential
+system with short-term spatial memory relative to the agent. It considers how
+interactions observed in overlapping regions might be grouped into bundles,
+and how spatial and sequential knowledge might jointly inform behavior
+selection. Such bundles are intended to support the agent's construction of
+practical categories grounded in its own interactions, rather than to provide
+direct knowledge of entities' intrinsic nature.
+
+Thus, Section 5 establishes interaction-based learning as a foundation;
+Section 6 asks how to organize and extend it toward spatially grounded
+knowledge. Section 6 presents a conceptual architecture and does not provide
+an implementation in this repository. Spatial memory, interaction bundling,
+and any connection to gap-directed proposals remain to be designed and tested.
 
 This ends Section 5.

@@ -13,7 +13,7 @@ namespace Ideal
             //Existence existence = new Existence031();
             //Existence existence = new Existence032();
             //Existence existence = new Existence040();
-            IExistence existence = new Existence050();
+            IExistence existence = args.Contains("--maze") ? new ExistenceMaze() : new Existence050();
             //Existence existence = new Existence051();
 
             // Change this line to adjust the number of cycles of the loop:

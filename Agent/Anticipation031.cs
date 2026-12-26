@@ -9,7 +9,7 @@ namespace Ideal.Agent
     public class Anticipation031 : IAnticipation, IComparable<IAnticipation>
     {
         int _proclivity;
-        static Experiment Experience { get; set; }
+        Experiment Experience { get; set; }
 
         public Anticipation031(Experiment experience, int proclivity)
         {

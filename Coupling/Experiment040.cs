@@ -1,4 +1,5 @@
-﻿using Ideal.Coupling.Interaction;
+﻿#nullable enable
+using Ideal.Coupling.Interaction;
 
 namespace Ideal.Coupling
 {
