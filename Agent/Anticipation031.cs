@@ -9,7 +9,7 @@ namespace Ideal.Agent
     public class Anticipation031 : IAnticipation, IComparable<IAnticipation>
     {
         int _proclivity;
-        static Experiment Experience { get; set; }
+        Experiment Experience { get; set; }
 
         public Anticipation031(Experiment experience, int proclivity)
         {
@@ -28,12 +28,12 @@ namespace Ideal.Agent
 
         public override int GetHashCode()
         {
-            return Experience.GetHashCode() ^ _proclivity.GetHashCode();
+            return Experience.GetHashCode();
         }
 
         public override bool Equals(object otherProposition)
         {
-            return ((Anticipation031)otherProposition).GetExperience() == Experience;
+            return otherProposition is Anticipation031 anticipation && anticipation.GetExperience() == Experience;
         }
 
         public void SetExperience(Experiment experience)

@@ -113,17 +113,17 @@ namespace Ideal.Existence
         public override Interaction040 AddOrGetCompositeInteraction(Interaction030 preInteraction, Interaction030 postInteraction)
         {
             string label = "<" + preInteraction.GetLabel() + postInteraction.GetLabel() + ">";
-            Interaction040 interaction = (Interaction040)GetInteraction(label);
-            if (interaction == null)
+            if (!Interactions.TryGetValue(label, out Interaction existing))
             {
-                interaction = (Interaction040)AddOrGetInteraction(label);
+                Interaction040 interaction = (Interaction040)AddOrGetInteraction(label);
                 interaction.SetPreInteraction(preInteraction);
                 interaction.SetPostInteraction(postInteraction);
                 interaction.SetValence(preInteraction.GetValence() + postInteraction.GetValence());
                 this.AddOrGetAbstractExperience(interaction);
                 //interaction.SetExperience(abstractExperience);
+                return interaction;
             }
-            return interaction;
+            return (Interaction040)existing;
         }
 
         public Experiment040 AddOrGetAbstractExperience(Interaction040 interaction)
@@ -163,7 +163,7 @@ namespace Ideal.Existence
             }
 
             List<Interaction> activatedInteractions = new List<Interaction>();
-            foreach (Interaction interaction in activatedInteractions)
+            foreach (Interaction interaction in Interactions.Values)
             {
                 Interaction040 activatedInteraction = (Interaction040)interaction;
                 if (!activatedInteraction.IsPrimitive())

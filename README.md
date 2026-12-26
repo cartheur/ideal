@@ -171,16 +171,41 @@ The next time the system considers choosing experiment $e_a$, it will compute th
 
 As a result of this mechanism, composite interactions can have two forms: the sequential form `⟨pre-interaction,post-interaction⟩` and the abstract form `⟨experiment,result⟩`. We differentiate between these two forms by noting abstract experiments and results in initial caps separated by the `|` symbol: `⟨EXPERIMENT|RESULT⟩`. We will use this notation in the trace in §4.6.
 
+In the current implementation, a newly learned composite is associated with an abstract experiment, but it is not assigned an explicit success `Result` object: successful enaction is represented by the composite interaction itself. A failed abstract enaction is recorded as an interaction between the abstract experiment and an abstract result. The full correspondence described above is therefore a conceptual model, rather than a complete description of the current data representation.
+
+### A possible role for abstract experiments: addressing a representational gap
+
+An abstract experiment may be understood not merely as a name for a known sequence, but as a proposal by the agent to address a gap in its representation. On this view, the agent would encounter an unresolved possibility, construct an intended interaction from structures available in its experience, attempt to enact it, and use the outcome to revise subsequent proposals. The action would arise from the agent's interaction history rather than being supplied as a completed sequence by the experimenter.
+
+This is a direction for developing the model, not a description of a gap-detection mechanism already implemented here. A representation may be incomplete, uncertain, or contradicted by an outcome, but these possibilities are not interchangeable. The implementation does not yet define which of them constitutes a gap or how such a gap should lead to a new proposal.
+
+The `RepresentationalGapTests` characterize relevant behavior without presuming that this mechanism exists. In a deterministic run, the agent constructs and later enacts a composite derived from its experienced interactions; the test does not supply the sequence. A later failed re-enaction is recorded in its context, and, with that context held fixed and the super-context excluded, the associated proposal's proclivity changes from `0` to `-1`. This demonstrates how an outcome can affect an existing proposal in that case. It does not show that the agent detected a representational gap, generated a new proposal because of one, or exhibited emergent behavior.
+
+Further tests should begin by specifying an observable gap and a proposed response. They should then examine whether a candidate constructed from interaction memory is proposed in that situation, whether its enaction and outcome alter subsequent proposals, and whether a suitable control without the proposed gap mechanism behaves differently. Alternative explanations, initial conditions, and failures should be recorded. Such controls and a gap-specific proposal mechanism have not yet been implemented.
+
 This mechanism is a critical step to implementing self-programming agents. Nevertheless, it opens many questions that remain to be addressed. For example, how to organize experiments and results to construct a coherent model of reality?
 
 ## 4.5: Implementing a self-programming agent
 
 If you have no interest in programming then you can skip this section and proceed to the next.
 
-Project 4 implements the algorithm described in §4.3 and §4.4 to let you run your first self-programming agent.
+Project 4 implements an example of the algorithm described in §4.3 and §4.4. The current program selects `Existence040` and runs 20 decision cycles.
+
+Build and run with the .NET 10 SDK:
+
+```sh
+dotnet build Ideal.sln --configuration Release
+dotnet run --project Ideal.csproj --configuration Release --no-build
+```
+
+Run the tests and display their traces and behavioral analyses:
+
+```sh
+dotnet test Ideal.sln --configuration Release --logger "console;verbosity=detailed"
+```
 
 ```
-Program.cs ← Edit to instantiate Existence040.
+Program.cs ← Selects Existence040 for this branch.
 existence / Existence040.cs
 coupling / Experiment040.cs ← Now, experiments have an intended interaction.
 coupling / interaction / Interaction040.cs ← Now, interactions have an experiment to perform.
@@ -188,16 +213,16 @@ coupling / interaction / Interaction040.cs ← Now, interactions have an experim
 
 For Section 4, your programming activities are:
 
-1. Change Program.cs to instantiate `Existence040` and run it. Make sure that you obtain the trace shown in the next section.
-2. Change `Existence040` to instantiate `Environment010` and then `Environment030` instead of `Environment040` and run it. Observe that the modified `Existence040` can still learn to be `PLEASED`.
+1. Run `Existence040` and compare the enacted interactions with the example in the next section. The program runs 20 decisions by default; the longer regression test examines 26.
+2. As a further exercise, change the environment result method in `EnactPrimitiveInteraction` from `ReturnResult040` to `ReturnResult010` or `ReturnResult030`, and compare the resulting behavior. These environments are implemented as methods in this branch, not instantiated classes. Their behavior under Section 4 has not yet been established by the current tests.
 
-Section 4 shows that `Existence040` can adapt to three different environments (`Environment010`, `Environment030`, and `Environment040`). In fact, it can adapt to environments that require enacting sequences consisting of two steps or less -- first-level composite interactions.
+The current tests establish primitive and recursive composite enaction, interruption when an intended pre-interaction fails, and the recording and activation of composite interactions. In one deterministic `Environment040` run they also observe a learned composite interaction being selected and enacted. These results do not establish adaptation to every environment or a general capacity for self-programming.
 
 However, `Existence040` makes bad decisions in environments that require longer sequences. This is because the algorithm does not yet process abstract experiments in the exact same way as primitive experiments, which stops it from being fully recursive. We will address this problem in the next section with _Radical Interactionism_, which removes the notion of primitive experiments and considers all experiments as abstract.
 
 ## 4.6: Behavioral analysis of a self-programming agent
 
-Table 4.6 shows the trace that you should see in your console if you ran Project 4. If you did not run it, you can refer to §4.4 and §4.5 to understand this trace. Observe that the system learns to be always `PLEASED` from Decision 23 (on Line 197) by alternatively enacting the composite interactions `⟨e2r1e2r2⟩` and `⟨e1r1e1r2⟩`.
+Table 4.6 is an illustrative 26-decision trace. The current console also prints activation diagnostics and uses `Pleased` and `Pained` casing. In the tested deterministic run, decisions 23–25 enact `⟨e2r1e2r2⟩`, `⟨e1r1e1r2⟩`, and `⟨e2r1e2r2⟩`, respectively. Each composite has aggregate valence zero, so the decision is `Pleased`; each also contains a negative-valence primitive interaction. These three decisions do not establish that the agent remains pleased indefinitely.
 
 ```
 Table 4.6: Activity trace of a rudimentary self-programming agent.
@@ -420,6 +445,12 @@ Lines 1-2: predefined experiments are proposed with a default proclivity of `0`.
 Line 8: the first composite interaction `⟨e1r1e1r2⟩` is learned from the primitive interaction e1r1 enacted on Decision 0 (Line 3) and the primitive interaction `e1r2` enacted on Decision 1 (Line 7). Simultaneously, the system records an abstract experiment noted `⟨E1R1E1R2|` (not in the trace). This experiment will be proposed for the first time on Decision 16 (Line 136) but not selected. It is proposed again on Decision 24 (Line 198) and selected, resulting in the successful enaction of composite interaction `⟨e1r1e1r2⟩` (Line 202).
 
 On Decision 8, the experiment `⟨E1R2E1R1|` was selected (Line 58), leading to the tentative enaction of composite interaction `⟨e1r2e1r1⟩`. This tentative enaction failed due to obtaining result `r1` instead of the expected result `r2`, thus resulting in the enaction of primitive interaction `e1r1` instead (Line 64). The abstract result `|E1R1⟩` is created, as well as the enacted interaction `⟨E1R2E1R1|E1R1⟩`, using the notation introduced in §4.4.
+
+### Evidence and further investigation
+
+The regression tests print the interactions and an explanation of what each case examines. They distinguish successful recursive enaction from interruption and verify that a previously learned composite is selected and enacted in a particular run. A separate 26-decision trace records the sequences and their aggregate valences. These are bounded observations under the configured deterministic environment; they do not prove general adaptation or the emergence of autonomous behavior.
+
+Further investigation should define the behavior of interest and compare it with suitable controls, including agents without composite enaction or without particular motivational mechanisms. The existing project does not yet expose all such controls. Comparisons across environment rules, changed mappings, longer runs, and initial conditions should record both successes and failures, including intended and actual primitive interactions, learned weights, selected experiments, and decision-level valences. If stochastic environments are introduced, repeated runs and recorded seeds would be needed. This evidence would support a more precise assessment of whether, and under what conditions, the observed behavior warrants an interpretation as emergent.
 
 ## 4.7: Selected readings on self-programming
 
