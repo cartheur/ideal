@@ -89,3 +89,35 @@ agent that constructs and revises useful understanding from its own motivated
 interactions and proposes increasingly appropriate interactions in new
 situations. The remaining questions are now more explicit, together with the
 evidence that would be needed to investigate them.
+
+## Agent-suggested improvements of branch 1 (the foundational branch)
+
+The `01-embodied-paradigm` branch works well as a teaching-oriented introduction
+to embodied agents. Its deterministic example makes the cycle of experiment,
+anticipation, result, memory, and boredom easy to follow, and its trace test
+connects the explanation to observable behavior. The substantial README gives
+the example a clear intellectual purpose. The branch is currently better suited
+to illustrating the first lesson than to flexible experimentation, which is
+consistent with its stated purpose.
+
+Possible improvements to consider as the example develops:
+
+- **Make experiments easier to vary.** The agent and environment are currently
+  hard-coded together. An injectable environment would let readers explore
+  changing or unpredictable results while keeping the learning loop clear.
+- **Define how memory handles conflicting outcomes.** Prediction currently
+  scans matching interactions and uses the last match. A changing environment
+  calls for an explicit policy, such as the most recent or most frequent result.
+- **Tighten model invariants.** Mutable public labels and interactions assembled
+  through setters allow inconsistent objects. Immutable labels and
+  constructor-initialized interactions would make the model safer to extend.
+- **Add focused behavior tests as the model grows.** The existing trace is a
+  useful regression test. Tests for switching, remembered predictions, and
+  changed outcomes would help when evolving individual rules.
+- **Surface the quick start earlier.** Place the existing run commands nearer
+  the top of the README so readers can try the example before studying the
+  theory in depth.
+
+This review covers the foundational branch; it does not assess the later
+branches. In the review's local test run, both projects built, but the test run
+did not finish during the check, so a passing test result was not established.
